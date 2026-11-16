@@ -63,11 +63,14 @@ import {
 } from "./types";
 
 /**
- * Each run is one paid Haiku call: 10 per user per hour, counted in discord.usage. The hard spend
- * ceiling is the Claude Console workspace limit on FEEDBACK_ANTHROPIC_API_KEY.
+ * Each run is one paid Haiku call, counted in discord.usage: 10 per user per hour, and 25 in 24
+ * hours across everyone (about 10 issues a day is normal). The hard spend ceiling is the Claude
+ * Console workspace limit on FEEDBACK_ANTHROPIC_API_KEY.
  */
 export const RUNS_PER_USER = 10;
 export const RUN_WINDOW_S = 60 * 60;
+export const RUNS_PER_DAY = 25;
+export const DAY_WINDOW_S = 24 * 60 * 60;
 export const USAGE_FEATURE = "feedback";
 
 const ROUTE = "discord:feedback";
@@ -87,16 +90,23 @@ async function rateLimitMessage(
   userId: string,
   channelId: string
 ): Promise<string | null> {
-  const { byUser } = await ctx.services.usage.recentRuns({
-    feature: USAGE_FEATURE,
-    userId,
-    channelId,
-    userWindowSeconds: RUN_WINDOW_S,
-    channelWindowSeconds: 0,
-  });
-  return byUser >= RUNS_PER_USER
-    ? `You've sent feedback ${RUNS_PER_USER} times in the last hour. Try again later.`
-    : null;
+  const [{ byUser }, total] = await Promise.all([
+    ctx.services.usage.recentRuns({
+      feature: USAGE_FEATURE,
+      userId,
+      channelId,
+      userWindowSeconds: RUN_WINDOW_S,
+      channelWindowSeconds: 0,
+    }),
+    ctx.services.usage.totalRuns({ feature: USAGE_FEATURE, windowSeconds: DAY_WINDOW_S }),
+  ]);
+  if (byUser >= RUNS_PER_USER) {
+    return `You've sent feedback ${RUNS_PER_USER} times in the last hour. Try again later.`;
+  }
+  if (total >= RUNS_PER_DAY) {
+    return `Feedback has been sent ${RUNS_PER_DAY} times in the last 24 hours, the most allowed for everyone together. Try again later, or ask the dev team if it's urgent.`;
+  }
+  return null;
 }
 
 const asEnvironment = (value: string | undefined): Environment | null =>

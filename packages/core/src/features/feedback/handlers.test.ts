@@ -30,7 +30,7 @@ import {
   image,
   message,
 } from "./fixtures";
-import { RUNS_PER_USER } from "./handlers";
+import { RUNS_PER_DAY, RUNS_PER_USER } from "./handlers";
 import { feedback } from "./index";
 import type { ExtractedItem, FeedbackDraft, FeedbackDraftStore, FeedbackExtractor } from "./types";
 
@@ -136,6 +136,9 @@ function setup({
           .length,
         byChannel: 0,
       };
+    },
+    async totalRuns({ windowSeconds }) {
+      return runs.filter((r) => r.at > now() - windowSeconds * 1000).length;
     },
   };
 
@@ -265,11 +268,11 @@ const slash = (roles?: string[]) => ({
 /** /feedback's modal, submitted: text inputs and selects in Labels, uploads resolved. */
 function intake(
   fields: { text?: string; page?: string; environment?: string; uploads?: string[] } = {},
-  options: { roles?: string[]; channel?: object } = {}
+  options: { roles?: string[]; channel?: object; user?: string } = {}
 ) {
   const uploads = fields.uploads ?? [];
   return {
-    ...base(options.roles, RUNNER, options.channel),
+    ...base(options.roles, options.user ?? RUNNER, options.channel),
     type: InteractionType.ModalSubmit,
     data: {
       custom_id: "fb:intake:",
@@ -341,6 +344,20 @@ describe("/feedback", () => {
     expect(content(await t.send(intake()))).toMatch(/10 times in the last hour/);
     expect(t.runs).toHaveLength(RUNS_PER_USER);
     t.tick(3_600_001);
+    expect((await t.send(slash())).type).toBe(InteractionResponseType.Modal);
+  });
+
+  it("refuses everyone after 25 runs in 24 hours, and allows runs again later", async () => {
+    const t = setup({ messages: threadMessages() });
+    // Different people, so no one reaches their hourly limit.
+    for (let i = 0; i < RUNS_PER_DAY; i++) {
+      await t.send(intake({}, { user: `14367000000000${String(i).padStart(5, "0")}` }));
+    }
+    expect(t.runs).toHaveLength(RUNS_PER_DAY);
+    expect(content(await t.send(slash()))).toMatch(/25 times in the last 24 hours/);
+    expect(content(await t.send(intake()))).toMatch(/25 times in the last 24 hours/);
+    expect(t.runs).toHaveLength(RUNS_PER_DAY);
+    t.tick(24 * 3_600_000 + 1);
     expect((await t.send(slash())).type).toBe(InteractionResponseType.Modal);
   });
 

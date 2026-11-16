@@ -110,5 +110,7 @@ describe.skipIf(!url)("database", () => {
       });
     expect(await counts("u1", "c1")).toEqual({ byUser: 1, byChannel: 2 });
     expect(await counts("u3", "c9")).toEqual({ byUser: 0, byChannel: 0 });
+    expect(await usage.totalRuns({ feature: "evt", windowSeconds: 3600 })).toBe(2);
+    expect(await usage.totalRuns({ feature: "evt", windowSeconds: 3 * 3600 })).toBe(3);
   });
 });

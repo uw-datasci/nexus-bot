@@ -61,6 +61,7 @@ function setup({
       byUser: runs.filter((r) => r === `${feature}:${userId}`).length,
       byChannel: 0,
     }),
+    totalRuns: async ({ feature }) => runs.filter((r) => r.startsWith(`${feature}:`)).length,
   };
 
   const discord = {

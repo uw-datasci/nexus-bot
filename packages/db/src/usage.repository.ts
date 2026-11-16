@@ -45,4 +45,20 @@ export class UsageRepository implements feedback.UsageStore {
         AND created_at > now() - make_interval(secs => ${Math.max(userWindowSeconds, channelWindowSeconds)})`;
     return { byUser: row?.by_user ?? 0, byChannel: row?.by_channel ?? 0 };
   }
+
+  /** Runs of `feature` in the last `windowSeconds`, by anyone in any server. */
+  async totalRuns({
+    feature,
+    windowSeconds,
+  }: {
+    feature: string;
+    windowSeconds: number;
+  }): Promise<number> {
+    const [row] = await this.sql<{ total: number }[]>`
+      SELECT count(*)::int AS total
+      FROM discord.usage
+      WHERE feature = ${feature}
+        AND created_at > now() - make_interval(secs => ${windowSeconds})`;
+    return row?.total ?? 0;
+  }
 }

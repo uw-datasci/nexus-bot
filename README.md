@@ -190,8 +190,9 @@ triage workflow (nexus-workflows `feedback-triage.yml`) routes them. Spec: Feedb
   issue; `strict` (CxC, and the default) files one per nit.
 - Screenshots are copied to Vercel Blob when the card is made, because Discord's attachment
   URLs expire. The issue embeds the Blob URLs.
-- Rate limit: **10 runs per user per hour**, in `discord.usage`. Drafts live in
-  `discord.feedback_drafts`. Errors go to Raft with `route: "discord:feedback"`.
+- Rate limits: **10 runs per user per hour**, and **25 runs in 24 hours across everyone**, in
+  `discord.usage`. Drafts live in `discord.feedback_drafts`. Errors go to Raft with
+  `route: "discord:feedback"`.
 - Code: `packages/core/src/features/feedback/`, `packages/core/src/github-app.ts` and
   `packages/core/src/screenshots.ts`.
 

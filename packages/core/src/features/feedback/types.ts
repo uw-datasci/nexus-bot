@@ -106,6 +106,8 @@ export interface UsageStore {
     userWindowSeconds: number;
     channelWindowSeconds: number;
   }): Promise<{ byUser: number; byChannel: number }>;
+  /** Runs of `feature` in the last `windowSeconds`, by anyone in any server. */
+  totalRuns(query: { feature: string; windowSeconds: number }): Promise<number>;
 }
 
 /** An image the model sees, numbered as in the transcript (`[image 2]`). */
