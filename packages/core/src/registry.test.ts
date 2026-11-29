@@ -125,9 +125,15 @@ describe("feedback_apps", () => {
         productionUrl: "https://cxc.uwdatascience.ca",
         roleSets: [[ROLE], [EXEC_ROLE, VP_ROLE]],
         channels: [],
+        staging: true,
       },
     });
     expect(settings().feedbackApps).toEqual({});
+  });
+
+  it("reads staging: false for an app with only production", () => {
+    const parsed = settings({ feedback_apps: { "dsc-hunt": app({ staging: false }) } });
+    expect(parsed.feedbackApps["dsc-hunt"]!.staging).toBe(false);
   });
 
   it("lists every problem with an app", () => {
@@ -139,6 +145,7 @@ describe("feedback_apps", () => {
             production_url: "http://cxc.uwdatascience.ca",
             role_sets: [[]],
             channels: [1],
+            staging: "no",
           }),
         },
       });
@@ -150,6 +157,7 @@ describe("feedback_apps", () => {
         expect.stringMatching(/production_url must be an https URL/),
         expect.stringMatching(/role_sets must be a list of role ID lists/),
         expect.stringMatching(/channels must be a list of channel IDs/),
+        expect.stringMatching(/staging must be true or false/),
       ]);
     }
   });

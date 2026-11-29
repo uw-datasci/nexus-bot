@@ -19,6 +19,17 @@ export const CXC: FeedbackApp = {
   productionUrl: "https://cxc.uwdatascience.ca",
   roleSets: [[CXC_TEAM], [VP, DESIGN]],
   channels: [],
+  staging: true,
+};
+
+/** An app with no staging deployment: everything is Production. */
+export const HUNT: FeedbackApp = {
+  name: "dsc-hunt",
+  repo: "uw-datasci/dsc-hunt",
+  productionUrl: "https://dsc-hunt.uwdatascience.ca",
+  roleSets: [[CXC_TEAM]],
+  channels: [],
+  staging: false,
 };
 
 export const item = (overrides: Partial<FeedbackItem> = {}): FeedbackItem => ({

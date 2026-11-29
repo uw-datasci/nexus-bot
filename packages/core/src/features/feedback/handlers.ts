@@ -353,7 +353,8 @@ async function intake(
     messageLinks: links,
     strictness,
     productionUrl: app.productionUrl,
-    environment: params.environment,
+    // An app without staging only has production, whatever the modal said.
+    environment: app.staging ? params.environment : "prod",
     page: params.page,
   });
   if (pending.length === 0) {
@@ -502,6 +503,8 @@ export const handleEnvironment = withDraft<APIMessageComponentInteraction>(
   async (interaction, ctx, found) => {
     const environment = asEnvironment(selectValues(interaction)[0]);
     if (!environment) return { response: ephemeral("Unknown environment.") };
+    if (!found.app.staging)
+      return { response: ephemeral(`${found.app.name} only has production.`) };
     return saveItems(
       ctx,
       found,
@@ -519,7 +522,7 @@ export const handleEdit = withDraft<APIMessageComponentInteraction>(
       return {
         response: ephemeral(`Item ${index + 1} is already filed as #${item.issue.number}.`),
       };
-    return { response: buildItemModal(found.draft.id, index, item) };
+    return { response: buildItemModal(found.draft.id, index, item, found.app) };
   }
 );
 
@@ -539,7 +542,9 @@ export const handleItemSubmit = withDraft<APIModalSubmitInteraction>(
       restatement,
       type: FEEDBACK_TYPES.includes(type as FeedbackType) ? (type as FeedbackType) : item.type,
       page: input.text.page?.trim() || null,
-      environment: asEnvironment(input.selects.environment?.[0]) ?? item.environment,
+      environment: found.app.staging
+        ? (asEnvironment(input.selects.environment?.[0]) ?? item.environment)
+        : "prod",
     };
     return saveItems(
       ctx,
