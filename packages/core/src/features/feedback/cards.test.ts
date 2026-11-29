@@ -7,7 +7,7 @@ import {
   buildPreviewCard,
   parseDraftRef,
 } from "./cards";
-import { CXC, draft, item } from "./fixtures";
+import { CXC, HUNT, draft, item } from "./fixtures";
 
 type Row = {
   components: { type: number; custom_id?: string; disabled?: boolean; label?: string }[];
@@ -115,8 +115,23 @@ describe("modals", () => {
     expect(two.data.components.at(-1)!.component.custom_id).toBe("app");
   });
 
+  it("leaves out Environment when none of the apps has staging", () => {
+    type Modal = { data: { components: { component: { custom_id: string } }[] } };
+    const ids = (modal: unknown) =>
+      (modal as Modal).data.components.map((c) => c.component.custom_id);
+    expect(ids(buildIntakeModal([HUNT]))).toEqual(["text", "page", "screenshots"]);
+    expect(ids(buildIntakeModal([HUNT, CXC]))).toEqual([
+      "text",
+      "page",
+      "environment",
+      "screenshots",
+      "app",
+    ]);
+    expect(ids(buildItemModal(draft().id, 0, item(), HUNT))).not.toContain("environment");
+  });
+
   it("the item modal is prefilled and has 5 fields", () => {
-    const modal = buildItemModal(draft().id, 0, item({ page: null })) as {
+    const modal = buildItemModal(draft().id, 0, item({ page: null }), CXC) as {
       data: {
         custom_id: string;
         components: { component: { custom_id: string; value?: string } }[];

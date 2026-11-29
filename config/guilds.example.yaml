@@ -29,6 +29,8 @@ guilds:
           repo: uw-datasci/cxc
           # A page URL on this host prefills Production; any other URL prefills Staging.
           production_url: https://cxc.uwdatascience.ca
+          # Has a staging deployment (default). false: every item is Production, nobody is asked.
+          staging: true
           role_sets:
             - ["000000000000000000"] # cxc-team
             - ["000000000000000000", "000000000000000000"] # VP + Design
@@ -38,12 +40,14 @@ guilds:
         uwdsc-website-v3:
           repo: uw-datasci/uwdsc-website-v3
           production_url: https://uwdatascience.ca
+          staging: false # main is production; no staging deployment
           role_sets:
             - ["000000000000000000"] # exec
           channels: []
         speed-dataing:
           repo: uw-datasci/speed-dataing
           production_url: https://speed-dataing.uwdatascience.ca
+          staging: false # main is production; no staging deployment
           role_sets:
             - ["000000000000000000"] # Dev
             - ["000000000000000000"] # Events
@@ -51,6 +55,7 @@ guilds:
         dsc-hunt:
           repo: uw-datasci/dsc-hunt
           production_url: https://dsc-hunt.uwdatascience.ca
+          staging: false # main is production; no staging deployment
           role_sets:
             - ["000000000000000000"] # Dev
             - ["000000000000000000"] # Events
@@ -58,6 +63,7 @@ guilds:
         estimathon:
           repo: uw-datasci/estimathon-v2
           production_url: https://estimathon.uwdatascience.ca
+          staging: false # main is production; no staging deployment
           role_sets:
             - ["000000000000000000"] # Dev
             - ["000000000000000000"] # Events

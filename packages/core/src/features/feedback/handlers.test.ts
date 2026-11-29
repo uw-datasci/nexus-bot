@@ -523,7 +523,7 @@ describe("the card", () => {
 
   async function withCard(options: Setup = {}) {
     const t = setup({ messages: threadMessages(), extracted: twoItems, ...options });
-    await t.send(intake());
+    await t.send(intake(options.apps ? { environment: "staging" } : {}));
     return { ...t, id: t.draft().id };
   }
 
@@ -545,6 +545,32 @@ describe("the card", () => {
     const updated = await t.send(select("env", t.id, ["staging"]));
     expect(updated.type).toBe(InteractionResponseType.UpdateMessage);
     expect(t.draft().items.map((i) => i.environment)).toEqual(["staging", "staging"]);
+  });
+
+  it("is Production with no environment controls for an app without staging", async () => {
+    const t = await withCard({
+      apps: {
+        "dsc-hunt": {
+          repo: "uw-datasci/dsc-hunt",
+          production_url: "https://dsc-hunt.uwdatascience.ca",
+          role_sets: [[CXC_TEAM]],
+          staging: false,
+        },
+      },
+    });
+    // The modal's Staging is ignored, and the plain-text page would have left it unset.
+    expect(t.draft().items.map((i) => i.environment)).toEqual(["prod", "prod"]);
+    const card = t.card() as {
+      content: string;
+      components: { components: { custom_id: string }[] }[];
+    };
+    expect(card.content).not.toContain("pick an environment");
+    const ids = card.components.flatMap((r) => r.components.map((c) => c.custom_id));
+    expect(ids.some((id) => id.startsWith("fb:env:"))).toBe(false);
+
+    const refused = await t.send(select("env", t.id, ["staging"]));
+    expect(content(refused)).toBe("dsc-hunt only has production.");
+    expect(t.draft().items.map((i) => i.environment)).toEqual(["prod", "prod"]);
   });
 
   it("leaves items out, edits one, then files the rest as issues", async () => {

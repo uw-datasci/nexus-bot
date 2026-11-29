@@ -7,8 +7,8 @@
  *   require_linked_accounts  false until B2; see gate.ts
  *   role_ids                 { exec?: [...], admin?: [...], pres?: [...] } Discord role IDs that
  *                            stand for each website role while accounts aren't linked
- *   feedback_apps            { <app>: { repo, production_url, role_sets, channels? } } apps that
- *                            take /feedback; see FeedbackApp
+ *   feedback_apps            { <app>: { repo, production_url, role_sets, channels?, staging? } }
+ *                            apps that take /feedback; see FeedbackApp
  * Any other key is kept as-is in `values` for the features that use it.
  */
 
@@ -31,6 +31,11 @@ export interface FeedbackApp {
   roleSets: string[][];
   /** Channels (or threads under them) it can be used in. Empty means anywhere. */
   channels: string[];
+  /**
+   * Whether the app has a staging deployment (setting `staging`, default true). Without one,
+   * every item is Production and nobody is asked for an environment.
+   */
+  staging: boolean;
 }
 
 export interface GuildSettings {
@@ -96,6 +101,8 @@ function parseFeedbackApps(raw: unknown, problems: string[]): Record<string, Fee
     }
     const channels = app.channels ?? [];
     if (!isIdList(channels)) problems.push(`${at}.channels must be a list of channel IDs`);
+    const staging = app.staging ?? true;
+    if (typeof staging !== "boolean") problems.push(`${at}.staging must be true or false`);
     if (problems.length > before) continue;
     apps[name] = {
       name,
@@ -103,6 +110,7 @@ function parseFeedbackApps(raw: unknown, problems: string[]): Record<string, Fee
       productionUrl,
       roleSets: roleSets as string[][],
       channels: channels as string[],
+      staging: staging as boolean,
     };
   }
   return apps;

@@ -134,21 +134,23 @@ export function buildPreviewCard(draft: FeedbackDraft, app: FeedbackApp): Messag
         },
       ],
     });
-    components.push({
-      type: ComponentType.ActionRow,
-      components: [
-        {
-          type: ComponentType.StringSelect,
-          custom_id: customId("env", draft.id),
-          placeholder: "Environment for every item",
-          options: (Object.keys(ENVIRONMENT_OPTIONS) as Environment[]).map((value) => ({
-            ...ENVIRONMENT_OPTIONS[value],
-            value,
-            default: value === sharedEnvironment,
-          })),
-        },
-      ],
-    });
+    // An app without staging has nothing to pick: every item is Production.
+    if (app.staging)
+      components.push({
+        type: ComponentType.ActionRow,
+        components: [
+          {
+            type: ComponentType.StringSelect,
+            custom_id: customId("env", draft.id),
+            placeholder: "Environment for every item",
+            options: (Object.keys(ENVIRONMENT_OPTIONS) as Environment[]).map((value) => ({
+              ...ENVIRONMENT_OPTIONS[value],
+              value,
+              default: value === sharedEnvironment,
+            })),
+          },
+        ],
+      });
     // Buttons, not a select: a dismissed modal would leave a select stuck on its choice.
     for (let i = 0; i < selectable.length; i += 5) {
       components.push({
@@ -183,7 +185,9 @@ export function buildPreviewCard(draft: FeedbackDraft, app: FeedbackApp): Messag
 
   const lines = [
     `📝 **Feedback for ${app.name}** from <@${draft.runner_discord_id}>. ${sourcesLine(draft)}`,
-    "Leave out what shouldn't be filed, pick an environment, then **Create**.",
+    app.staging
+      ? "Leave out what shouldn't be filed, pick an environment, then **Create**."
+      : "Leave out what shouldn't be filed, then **Create**.",
   ];
   if (filed.length > 0) {
     lines.push(
@@ -298,7 +302,8 @@ const appSelect = (apps: FeedbackApp[]) =>
 
 /**
  * /feedback's modal. Everything is optional: empty means "read the thread" (or the recent
- * messages here). The App select only appears for someone allowed for more than one app.
+ * messages here). The App select only appears for someone allowed for more than one app, and
+ * the Environment select only if one of those apps has staging (the others are always prod).
  */
 export function buildIntakeModal(apps: FeedbackApp[]): APIInteractionResponse {
   const components: APILabelComponent[] = [
@@ -322,7 +327,7 @@ export function buildIntakeModal(apps: FeedbackApp[]): APIInteractionResponse {
       max_length: 200,
       placeholder: "e.g. https://cxc.uwdatascience.ca/apply",
     }),
-    environmentSelect(),
+    ...(apps.some((app) => app.staging) ? [environmentSelect()] : []),
     label(
       "Screenshots",
       {
@@ -349,7 +354,10 @@ export function buildMessageModal(messageId: string, apps: FeedbackApp[]): APIIn
     data: {
       custom_id: customId("message", messageId),
       title: "Send as feedback",
-      components: [appSelect(apps), environmentSelect()],
+      components: [
+        appSelect(apps),
+        ...(apps.some((app) => app.staging) ? [environmentSelect()] : []),
+      ],
     },
   };
 }
@@ -358,7 +366,8 @@ export function buildMessageModal(messageId: string, apps: FeedbackApp[]): APIIn
 export function buildItemModal(
   draftId: string,
   index: number,
-  item: FeedbackItem
+  item: FeedbackItem,
+  app: FeedbackApp
 ): APIInteractionResponse {
   const text = (
     id: string,
@@ -396,7 +405,7 @@ export function buildItemModal(
         }),
         text("page", "Page or URL", item.page, TextInputStyle.Short, 200, false),
         text("restatement", "Summary", item.restatement, TextInputStyle.Paragraph, 1000, true),
-        environmentSelect(item.environment),
+        ...(app.staging ? [environmentSelect(item.environment)] : []),
       ],
     },
   };
