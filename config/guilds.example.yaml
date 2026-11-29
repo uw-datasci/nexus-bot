@@ -35,6 +35,33 @@ guilds:
             - ["000000000000000000", "000000000000000000"] # VP + Dev
           # Optional: only in these channels (threads count by their parent). Empty = anywhere.
           channels: []
+        uwdsc-website-v3:
+          repo: uw-datasci/uwdsc-website-v3
+          production_url: https://uwdatascience.ca
+          role_sets:
+            - ["000000000000000000"] # exec
+          channels: []
+        speed-dataing:
+          repo: uw-datasci/speed-dataing
+          production_url: https://speed-dataing.uwdatascience.ca
+          role_sets:
+            - ["000000000000000000"] # Dev
+            - ["000000000000000000"] # Events
+          channels: []
+        dsc-hunt:
+          repo: uw-datasci/dsc-hunt
+          production_url: https://dsc-hunt.uwdatascience.ca
+          role_sets:
+            - ["000000000000000000"] # Dev
+            - ["000000000000000000"] # Events
+          channels: []
+        estimathon:
+          repo: uw-datasci/estimathon-v2
+          production_url: https://estimathon.uwdatascience.ca
+          role_sets:
+            - ["000000000000000000"] # Dev
+            - ["000000000000000000"] # Events
+          channels: []
 
   # - name: Public server
   #   id: "000000000000000000"
